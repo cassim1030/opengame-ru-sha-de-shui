@@ -133,7 +133,7 @@
     <div class="hud">
       <span class="chip" id="levelChip">第 1 關 · 初試水流</span>
       <span class="chip">步數 <span class="num" id="steps">0</span></span>
-      <span class="chip">最佳 <span class="num" id="par">7</span> 步</span>
+      <span class="chip">標準 <span class="num" id="par">7</span> 步</span> <!-- v18：par 是標準步數非最佳 -->
       <span class="chip">零件 <span class="num" id="parts">0/1</span></span>
       <span class="chip" id="limitChip" style="display:none">限步 <span class="num" id="limit">11</span> · 剩 <span class="num" id="remain">11</span> 步</span>
     </div>
@@ -252,8 +252,8 @@ function tryMove(st, dirName, level) {
     if (collectAt(st, level, px, py)) got = true;
     if (hasWon(st, level)) break;
   }
+  if (level.limit && st.steps > level.limit) { st.overLimit = true; return {ok:true, blocked:false, collected:got, won:false, pushed:pushed, overLimit:true, path:path}; } // v18：超限先判，超限到出口不算過關
   if (hasWon(st, level)) { st.won = true; return {ok:true, blocked:false, collected:got, won:true, pushed:pushed, overLimit:false, path:path}; }
-  if (level.limit && st.steps > level.limit) { st.overLimit = true; return {ok:true, blocked:false, collected:got, won:false, pushed:pushed, overLimit:true, path:path}; }
   return {ok:true, blocked:false, collected:got, won:false, pushed:pushed, overLimit:false, path:path};
 }
 if (typeof module !== 'undefined') { module.exports = {tryMove:tryMove, newState:newState, starsFor:starsFor, LEVELS:LEVELS, LEVEL1:LEVEL1, MOVE_DIRS:MOVE_DIRS}; }
@@ -871,7 +871,7 @@ if (typeof document !== 'undefined') {
     drawExitFish();
     level.parts.forEach(function (p) {
       if (shark.collected && shark.collected[key(p.x,p.y)]) return;
-      drawGear(p.x, p.y, !shark.collected[key(p.x,p.y)] && level.parts[0] === p);
+      drawGear(p.x, p.y, !shark.collected[key(p.x,p.y)]); // v18：每顆未拿零件都脈動
     });
     drawShark();
     // v11：第 1 關第一步提示——步數還是 0 時，鯊魚上方有閃爍上箭頭，邊玩邊學
@@ -922,8 +922,8 @@ if (typeof document !== 'undefined') {
   function showMenu() { inMenu = true; menuOverlay.classList.remove('hidden'); document.body.classList.add('menu-open'); } // v10：回到主選單；v11：選單期間隱藏頁頂標題、右側 HUD、方向盤
   function hideMenu() { inMenu = false; menuOverlay.classList.add('hidden'); document.body.classList.remove('menu-open'); }
   function starSVG(filled) { // v14：星星改 SVG（逐顆彈出動畫已存在，只換字形）
-    var fill = filled ? '#ffb703' : '#dfe6ea';
-    var stroke = filled ? '#b7791f' : '#adb5bd';
+    var fill = filled ? '#ffb703' : '#c3d2dc'; // v18：空星對比拉高
+    var stroke = filled ? '#b7791f' : '#546e7e';
     return '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 L21.6 12.6 L32.7 13.2 L24.4 20.6 L27.2 31.4 L18 25.4 L8.8 31.4 L11.6 20.6 L3.3 13.2 L14.4 12.6 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   }
   function showModal() {
@@ -961,6 +961,7 @@ if (typeof document !== 'undefined') {
   }
   function resetShark() {
     shark = newState(level);
+    bufferedDir = null; // v18：重設清緩衝方向，不殘留
     undoStack = [];
     anim = null; trail = []; sparks = [];
     hideModal();
@@ -1053,6 +1054,7 @@ if (typeof document !== 'undefined') {
       return;
     }
     ensureAudio();
+    if (!winModal.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (nextBtn.style.display === 'none') menuBtn.click(); else nextBtn.click(); return; } // v18：過關彈窗 Enter／空白確認
     if (e.key === 'ArrowUp') { e.preventDefault(); doMove('up'); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); doMove('down'); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); doMove('left'); }
