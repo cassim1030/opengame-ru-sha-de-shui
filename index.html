@@ -944,6 +944,7 @@ if (typeof document !== 'undefined') {
     nextBtn.style.display = last ? 'none' : ''; // v10：只有最後一關藏起下一關、顯示回主選單
     menuBtn.style.display = last ? '' : 'none';
     winModal.classList.remove('hidden');
+    (last ? menuBtn : nextBtn).focus(); // v18.1：彈窗開就選中主按鈕
   }
   function loadLevel(i) {
     levelIndex = i;
@@ -1054,7 +1055,7 @@ if (typeof document !== 'undefined') {
       return;
     }
     ensureAudio();
-    if (!winModal.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (nextBtn.style.display === 'none') menuBtn.click(); else nextBtn.click(); return; } // v18：過關彈窗 Enter／空白確認
+    if (!winModal.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); if (nextBtn.style.display === 'none') menuBtn.click(); else nextBtn.click(); return; } // v18.1：焦點在按鈕上交給瀏覽器
     if (e.key === 'ArrowUp') { e.preventDefault(); doMove('up'); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); doMove('down'); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); doMove('left'); }
